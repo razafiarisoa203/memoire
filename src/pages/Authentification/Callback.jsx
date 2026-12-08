@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import keycloak from "../../auth/keycloak";
 import { handleSsoLogin } from "../../auth/ssoFlow";
 import { AuthContext } from "../../context/AuthContext";
+import { getProfileCompletion } from "../../utils/profileUtils";
+import { isAdmin } from "../../utils/roleUtils";
 
 /**
  * Page de callback appelée par Keycloak après authentification.
@@ -36,9 +38,16 @@ export default function Callback() {
 
         if (!active) return;
         if (result.loggedIn) {
-          await refreshUser();
+          const user = await refreshUser();
           if (!active) return;
-          navigate("/register-complete", { replace: true });
+          const canEnterAdministrativeSpace = isAdmin(user);
+          const profileIsComplete = getProfileCompletion(user).complete;
+          navigate(
+            canEnterAdministrativeSpace || profileIsComplete
+              ? "/access-selection"
+              : "/register-complete",
+            { replace: true }
+          );
         } else if ("needsCitizenForm" in result) {
           navigate("/register-complete", { replace: true });
         }

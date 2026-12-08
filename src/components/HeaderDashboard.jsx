@@ -24,8 +24,12 @@ export default function HeaderDashboard({
   toggleSidebar,
   isMobile,
   onProfileClick,
+  title,
+  roleLabel,
+  sidebarOffset = false,
+  showBackButton = true,
 }) {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const navigate = useNavigate();
 
   const [isProfileFormOpen, setIsProfileFormOpen] = useState(false);
@@ -261,7 +265,7 @@ export default function HeaderDashboard({
   };
 
   return (
-    <header className="fixed top-0 left-0 w-full bg-green-50/95 dark:bg-gray-900/95 backdrop-blur-sm border-b border-green-100 dark:border-gray-700 text-gray-800 dark:text-gray-100 flex items-center justify-between px-4 h-16 z-50 shadow-sm dark:shadow-black/30 transition-colors duration-300">
+    <header className={`fixed top-0 ${sidebarOffset ? "left-0 w-full lg:left-64 lg:w-[calc(100%-16rem)]" : "left-0 w-full"} bg-green-50/95 dark:bg-gray-900/95 backdrop-blur-sm border-b border-green-100 dark:border-gray-700 text-gray-800 dark:text-gray-100 flex items-center justify-between px-4 h-16 z-50 shadow-sm dark:shadow-black/30 transition-colors duration-300`}>
       {/* Gauche */}
       <div className="flex items-center space-x-3">
         {isMobile ? (
@@ -272,7 +276,7 @@ export default function HeaderDashboard({
           >
             <Menu size={22} className="text-gray-800 dark:text-white" />
           </button>
-        ) : (
+        ) : showBackButton ? (
           <button
             onClick={() => navigate("/")}
             className="p-2 rounded-full hover:bg-green-200/80 dark:hover:bg-gray-700 transition-colors"
@@ -280,6 +284,18 @@ export default function HeaderDashboard({
           >
             <ArrowLeft size={22} className="text-gray-800 dark:text-white" />
           </button>
+        ) : null}
+        {title && (
+          <div className="min-w-0">
+            <h1 className="truncate text-sm font-semibold text-gray-900 dark:text-gray-100 sm:text-base">
+              {title}
+            </h1>
+            {roleLabel && (
+              <p className="hidden text-xs text-gray-500 dark:text-gray-400 sm:block">
+                Espace {roleLabel}
+              </p>
+            )}
+          </div>
         )}
       </div>
 
@@ -299,7 +315,7 @@ export default function HeaderDashboard({
                 {citizenData.nom || "Utilisateur"}
               </p>
               <p className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[140px]">
-                {citizenData.email || "—"}
+                {roleLabel || citizenData.email || "—"}
               </p>
             </div>
           </button>
@@ -315,7 +331,7 @@ export default function HeaderDashboard({
                     <h3 className="text-base font-semibold text-white truncate">
                       {citizenData.nom || "Utilisateur"}
                     </h3>
-                    <p className="text-sm text-green-100/90 truncate">Citoyen</p>
+                    <p className="text-sm text-green-100/90 truncate">{roleLabel || "Citoyen"}</p>
                   </div>
                 </div>
               </div>

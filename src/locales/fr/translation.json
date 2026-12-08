@@ -466,17 +466,195 @@
     "plan_officiel": "Plan officiel",
     "certificat_situation_juridique": "Certificat de situation juridique"
   },
+  "landing": {
+    "nav": {
+      "label": "Navigation principale",
+      "home": "Accueil",
+      "about": "À propos",
+      "features": "Fonctionnalités",
+      "contact": "Contact",
+      "login": "Se connecter",
+      "openMenu": "Ouvrir le menu",
+      "closeMenu": "Fermer le menu"
+    },
+    "help": {
+      "title": "Aide",
+      "message": "Consultez les sections de présentation ou connectez-vous pour accéder au tableau de bord."
+    },
+    "hero": {
+      "eyebrow": "Plateforme géospatiale · Toliara I",
+      "title": "Les données au service du développement urbain",
+      "description": "Une plateforme géospatiale pour visualiser, analyser et suivre les infrastructures urbaines, et éclairer les décisions pour la commune de Toliara I.",
+      "explore": "Explorer la plateforme",
+      "discover": "Découvrir les fonctionnalités",
+      "pointOne": "Données territoriales centralisées",
+      "pointTwo": "Analyse au service des décisions",
+      "previewCaption": "Aperçu de la plateforme",
+      "previewTitle": "Tableau de bord urbain",
+      "previewPending": "Données à connecter",
+      "modulesTitle": "Modules d’analyse",
+      "modules": {
+        "territory": "Territoire",
+        "indicators": "Indicateurs",
+        "reports": "Rapports"
+      }
+    },
+    "stats": {
+      "eyebrow": "Vue d’ensemble",
+      "title": "Indicateurs clés",
+      "note": "Les valeurs seront affichées lorsque les données communales seront connectées.",
+      "pending": "Donnée à connecter",
+      "items": {
+        "infrastructure": "Infrastructures recensées",
+        "schools": "Établissements scolaires",
+        "roads": "Routes",
+        "interventions": "Interventions",
+        "projects": "Projets"
+      }
+    },
+    "features": {
+      "eyebrow": "Une plateforme intégrée",
+      "title": "Des outils pour comprendre et agir",
+      "description": "Des fonctionnalités pensées pour les responsables communaux, les gestionnaires de projets, les partenaires et les citoyens.",
+      "items": {
+        "mapping": {
+          "title": "Cartographie interactive",
+          "description": "Explorez les infrastructures et les équipements sur une carte pour mieux comprendre leur répartition dans la commune."
+        },
+        "infrastructure": {
+          "title": "Gestion des infrastructures",
+          "description": "Centralisez les informations descriptives et l’état des infrastructures urbaines dans un référentiel commun."
+        },
+        "interventions": {
+          "title": "Suivi des interventions",
+          "description": "Consultez les interventions réalisées ou planifiées et suivez leur avancement dans le temps."
+        },
+        "analysis": {
+          "title": "Analyse spatiale et territoriale",
+          "description": "Croisez les données pour faire ressortir les besoins, les disparités et les zones à enjeux."
+        },
+        "indicators": {
+          "title": "Statistiques et indicateurs",
+          "description": "Suivez des indicateurs synthétiques dès que les données de référence seront disponibles."
+        },
+        "reports": {
+          "title": "Rapports décisionnels",
+          "description": "Préparez des synthèses lisibles pour partager les constats et éclairer les décisions."
+        }
+      }
+    },
+    "process": {
+      "eyebrow": "Une méthode claire",
+      "title": "Du diagnostic à la décision",
+      "description": "Un parcours progressif transforme les observations du territoire en priorités d’action.",
+      "stepLabel": "Étape",
+      "steps": {
+        "diagnose": {
+          "short": "Diagnostiquer",
+          "title": "Établir le diagnostic",
+          "description": "Rassembler les informations disponibles et faire ressortir les besoins des infrastructures urbaines."
+        },
+        "locate": {
+          "short": "Localiser",
+          "title": "Situer les enjeux",
+          "description": "Relier les infrastructures à leur contexte territorial pour mieux comprendre leur répartition."
+        },
+        "analyze": {
+          "short": "Analyser",
+          "title": "Lire les indicateurs",
+          "description": "Comparer l’état des équipements et analyser les écarts à partir des données disponibles."
+        },
+        "prioritize": {
+          "short": "Prioriser",
+          "title": "Définir les priorités",
+          "description": "Identifier les interventions à considérer selon les besoins et les objectifs communaux."
+        },
+        "decide": {
+          "short": "Décider",
+          "title": "Éclairer la décision",
+          "description": "Partager une synthèse compréhensible pour soutenir la planification et l’action."
+        }
+      }
+    },
+    "territory": {
+      "eyebrow": "Le territoire d’étude",
+      "title": "Toliara I, un territoire à mieux connaître",
+      "description": "Située dans la région Atsimo-Andrefana, la commune urbaine de Toliara fait face à des enjeux d’aménagement et de gestion de ses équipements. La plateforme rassemble les informations territoriales pour en faciliter la lecture et soutenir la planification.",
+      "note": "Les données géographiques pourront être intégrées à la plateforme à partir des sources de référence disponibles.",
+      "openPlatform": "Accéder à la plateforme",
+      "infoLabel": "Territoire d’étude",
+      "commune": "Toliara I",
+      "region": "Région Atsimo-Andrefana",
+      "focusLabel": "Champ d’observation",
+      "focus": "Infrastructures et équipements urbains, interventions et projets communaux."
+    },
+    "objectives": {
+      "eyebrow": "Une ambition partagée",
+      "title": "Des données utiles à l’action publique",
+      "items": {
+        "centralize": "Centraliser les données relatives aux infrastructures urbaines.",
+        "visualize": "Améliorer leur visualisation géographique.",
+        "track": "Faciliter le suivi et la gestion des interventions.",
+        "prioritize": "Identifier les besoins et les zones prioritaires.",
+        "decide": "Accompagner les décideurs dans leurs prises de décision."
+      }
+    },
+    "cta": {
+      "eyebrow": "Passez à la vision territoriale",
+      "title": "Explorez les données qui éclairent les décisions pour Toliara I.",
+      "description": "Connectez-vous pour accéder aux outils et aux informations disponibles selon votre profil.",
+      "button": "Accéder à la plateforme"
+    },
+    "footer": {
+      "project": "Tableau de bord cartographique d’aide à la décision sur les infrastructures urbaines – Cas de Toliara I.",
+      "contact": "Contact institutionnel",
+      "contactInfo": "Pour toute information, rapprochez-vous des services communaux de Toliara I.",
+      "contactLink": "Nous contacter",
+      "partners": "Partenaires et parties prenantes",
+      "partnerNames": "Commune Urbaine de Toliara I · Université de Fianarantsoa",
+      "copyright": "Tous droits réservés."
+    }
+  },
+  "dash": {
+    "map": {
+      "title": "Carte interactive",
+      "text": "Visualisez les infrastructures urbaines, les équipements et les données territoriales sur une interface cartographique unique."
+    },
+    "indicators": {
+      "title": "Indicateurs territoriaux",
+      "text": "Comparez l'état, la répartition et l'évolution des infrastructures à partir d'indicateurs clairs et structurés."
+    },
+    "decision": {
+      "title": "Aide à la décision",
+      "text": "Donnez aux décideurs une vue synthétique des besoins, des priorités et de l'avancement des projets urbains."
+    },
+    "workflowTitle": "Du diagnostic à la décision",
+    "workflow": {
+      "diagnose": "Diagnostiquer",
+      "map": "Cartographier",
+      "analyze": "Analyser",
+      "prioritize": "Prioriser",
+      "decide": "Décider"
+    },
+    "workflowDesc": {
+      "diagnose": "Recueillir les données disponibles et identifier les besoins ainsi que les déficits des infrastructures urbaines.",
+      "map": "Localiser les équipements, les territoires concernés et les enjeux sur une carte interactive.",
+      "analyze": "Analyser les indicateurs pour mesurer l'état des infrastructures et comparer les situations territoriales.",
+      "prioritize": "Classer les interventions selon leur urgence, leur impact et les ressources disponibles.",
+      "decide": "Présenter une synthèse claire aux décideurs pour orienter les actions et les investissements."
+    }
+  },
   "portal": {
     "overview": "Présentation du portail",
     "help": "Aide",
-    "helpMessage": "Bienvenue sur le portail MATAC. Choisissez une langue ou connectez-vous pour continuer.",
-    "sideDescription": "Destiné aux ministères en charge de l’urbanisme, aux communes malgaches, aux services techniques régionaux, aux représentants et aux utilisateurs.",
+    "helpMessage": "Explorez les infrastructures urbaines sur la carte, consultez les indicateurs et accédez au tableau de bord.",
+    "sideDescription": "Conception et optimisation d'un tableau de bord cartographique pour faciliter la prise de décision sur les infrastructures urbaines.",
     "statistics": "Métriques du système",
     "communes": "Communes",
     "permits": "Permis délivrés",
     "tagline": "Le service public, simplement.",
-    "title1": "Un territoire mieux organisé.",
-    "title2": "Des démarches plus claires.",
+    "title1": "Voir le territoire.",
+    "title2": "Décider avec les données.",
     "f1Title": "Gestion des Autorisations",
     "f1Text": "Destiné aux ministères en charge de l'urbanisme et aux communes malgaches pour centraliser les demandes d'alignement et de construction.",
     "f1Tag1": "Efficacité",

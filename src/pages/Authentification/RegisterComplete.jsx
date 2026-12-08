@@ -134,7 +134,7 @@ const RegisterComplete = () => {
       const profileStatus = getProfileCompletion(profile);
 
       if (profileStatus.complete) {
-        navigate("/dashboard", { replace: true });
+        navigate("/access-selection", { replace: true });
         return;
       }
 
@@ -521,7 +521,7 @@ const RegisterComplete = () => {
 
       setSuccess("Votre profil a été complété avec succès.");
 
-      navigate("/dashboard", { replace: true });
+      navigate("/access-selection", { replace: true });
 
     } catch (err) {
       console.error(

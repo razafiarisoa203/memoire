@@ -463,17 +463,195 @@
     "plan_officiel": "Drafitra ofisialy",
     "certificat_situation_juridique": "Taratasy manaporofo ny sata ara-dalàna"
   },
+  "landing": {
+    "nav": {
+      "label": "Fikarohana lehibe",
+      "home": "Fandraisana",
+      "about": "Mombamomba",
+      "features": "Fampiasa",
+      "contact": "Fifandraisana",
+      "login": "Hiditra",
+      "openMenu": "Sokafy ny sakafo",
+      "closeMenu": "Akato ny sakafo"
+    },
+    "help": {
+      "title": "Fanampiana",
+      "message": "Jereo ny fizarana fampahafantarana na midira mba hahazoana ny tabilao fanaraha-maso."
+    },
+    "hero": {
+      "eyebrow": "Sehatra ara-jeografia · Toliara I",
+      "title": "Angona ho fampandrosoana ny tanàn-dehibe",
+      "description": "Sehatra ara-jeografia hijerena, handinihana ary hanarahana ny fotodrafitrasa an-tanàn-dehibe, hanohanana ny fanapahan-kevitra ho an'ny kaominina Toliara I.",
+      "explore": "Hijery ny sehatra",
+      "discover": "Fantaro ny fampiasa",
+      "pointOne": "Angona momba ny faritra voaangona",
+      "pointTwo": "Fandinihana manampy amin'ny fanapahan-kevitra",
+      "previewCaption": "Topimaso ny sehatra",
+      "previewTitle": "Tabilao fanaraha-maso an-tanàn-dehibe",
+      "previewPending": "Angona mbola ampidirina",
+      "modulesTitle": "Fitaovana fandinihana",
+      "modules": {
+        "territory": "Faritra",
+        "indicators": "Tondro",
+        "reports": "Tatitra"
+      }
+    },
+    "stats": {
+      "eyebrow": "Topimaso",
+      "title": "Tondro lehibe",
+      "note": "Hiseho ny sanda rehefa mifandray ny angona avy amin'ny kaominina.",
+      "pending": "Angona mbola ampidirina",
+      "items": {
+        "infrastructure": "Fotodrafitrasa voasoratra",
+        "schools": "Sekoly",
+        "roads": "Lalana",
+        "interventions": "Fandraisana an-tanana",
+        "projects": "Tetikasa"
+      }
+    },
+    "features": {
+      "eyebrow": "Sehatra mitambatra",
+      "title": "Fitaovana hahafantarana sy hanaovana asa",
+      "description": "Fampiasa natao ho an'ny tompon'andraikitry ny kaominina, ny mpitantana tetikasa, ny mpiara-miombon'antoka ary ny olom-pirenena.",
+      "items": {
+        "mapping": {
+          "title": "Sarintany mifandraika",
+          "description": "Jereo amin'ny sarintany ny fotodrafitrasa sy ny fitaovana mba hahafantarana ny fiparitahany ao amin'ny kaominina."
+        },
+        "infrastructure": {
+          "title": "Fitantanana ny fotodrafitrasa",
+          "description": "Angony amin'ny toerana iray ny mombamomba sy ny toetry ny fotodrafitrasa an-tanàn-dehibe."
+        },
+        "interventions": {
+          "title": "Fanaraha-maso ny fandraisana an-tanana",
+          "description": "Jereo ny asa vita na kasaina ary araho ny fandrosoany."
+        },
+        "analysis": {
+          "title": "Fandinihana ara-jeografia sy faritra",
+          "description": "Ampifandraiso ny angona mba hamantarana ny filana, ny tsy fitoviana ary ny faritra mila jerena."
+        },
+        "indicators": {
+          "title": "Antontan'isa sy tondro",
+          "description": "Araho ireo tondro fohy rehefa misy ny angona fototra."
+        },
+        "reports": {
+          "title": "Tatitra ho an'ny fanapahan-kevitra",
+          "description": "Manomàna famintinana mazava hizarana ny zava-misy sy hanohanana ny fanapahan-kevitra."
+        }
+      }
+    },
+    "process": {
+      "eyebrow": "Fomba mazava",
+      "title": "Avy amin'ny fitiliana ka hatramin'ny fanapahan-kevitra",
+      "description": "Manova ny fanamarihana momba ny faritra ho laharam-pahamehana ny dingana mifandimby.",
+      "stepLabel": "Dingana",
+      "steps": {
+        "diagnose": {
+          "short": "Mamantatra",
+          "title": "Manao fitiliana",
+          "description": "Manangona ny vaovao misy ary mamantatra ny filan'ny fotodrafitrasa an-tanàn-dehibe."
+        },
+        "locate": {
+          "short": "Mametraka",
+          "title": "Mametraka ny olana amin'ny faritra",
+          "description": "Mampifandray ny fotodrafitrasa amin'ny faritra misy azy mba hahafantarana ny fiparitahany."
+        },
+        "analyze": {
+          "short": "Mandinika",
+          "title": "Mandika ny tondro",
+          "description": "Mampitaha ny toetry ny fitaovana sy mandinika ny elanelana araka ny angona misy."
+        },
+        "prioritize": {
+          "short": "Mametraka laharana",
+          "title": "Mametra ny laharam-pahamehana",
+          "description": "Mamantatra ny asa tokony hodinihina araka ny filana sy ny tanjon'ny kaominina."
+        },
+        "decide": {
+          "short": "Manapa-kevitra",
+          "title": "Manohana ny fanapahan-kevitra",
+          "description": "Mizara famintinana mora azo hanohanana ny fandrindrana sy ny asa."
+        }
+      }
+    },
+    "territory": {
+      "eyebrow": "Faritra iasana",
+      "title": "Toliara I, faritra tokony ho fantatra kokoa",
+      "description": "Ao amin'ny faritra Atsimo-Andrefana no misy ny kaominina an-tanàn-dehibe Toliara. Manampy amin'ny fahafantarana ny fandrindrana sy ny fitantanana ny fitaovana ny sehatra amin'ny fanangonana ny vaovao momba ny faritra.",
+      "note": "Azo ampidirina amin'ny sehatra ny angona ara-jeografia araka ireo loharano ofisialy misy.",
+      "openPlatform": "Midira amin'ny sehatra",
+      "infoLabel": "Faritra iasana",
+      "commune": "Toliara I",
+      "region": "Faritra Atsimo-Andrefana",
+      "focusLabel": "Sehatra dinihina",
+      "focus": "Fotodrafitrasa sy fitaovana an-tanàn-dehibe, asa atao ary tetikasan'ny kaominina."
+    },
+    "objectives": {
+      "eyebrow": "Tanjona iombonana",
+      "title": "Angona manohana ny asa ho an'ny daholobe",
+      "items": {
+        "centralize": "Manangona ny angona momba ny fotodrafitrasa an-tanàn-dehibe.",
+        "visualize": "Manatsara ny fampisehoana azy amin'ny sarintany.",
+        "track": "Manamora ny fanaraha-maso sy ny fitantanana ny asa.",
+        "prioritize": "Mamantarana ny filana sy ny faritra laharam-pahamehana.",
+        "decide": "Manohana ny mpanapa-kevitra amin'ny fanapahan-keviny."
+      }
+    },
+    "cta": {
+      "eyebrow": "Jereo ny faritra amin'ny ankapobeny",
+      "title": "Diniho ny angona hanohanana ny fanapahan-kevitra ho an'i Toliara I.",
+      "description": "Midira mba hahazoana ireo fitaovana sy vaovao mifanaraka amin'ny andraikitrao.",
+      "button": "Midira amin'ny sehatra"
+    },
+    "footer": {
+      "project": "Tabilao fanaraha-maso ara-jeografia hanohanana ny fanapahan-kevitra momba ny fotodrafitrasa an-tanàn-dehibe – Tranga Toliara I.",
+      "contact": "Fifandraisana amin'ny andrim-panjakana",
+      "contactInfo": "Raha mila fanazavana dia manatòna ny sampan-draharahan'ny Kaominina Toliara I.",
+      "contactLink": "Mifandraisa aminay",
+      "partners": "Mpiara-miombon'antoka sy mpandray anjara",
+      "partnerNames": "Kaominina an-tanàn-dehibe Toliara I · Oniversiten'i Fianarantsoa",
+      "copyright": "Zo rehetra voatokana."
+    }
+  },
+  "dash": {
+    "map": {
+      "title": "Sarintany mifandraika",
+      "text": "Jereo ny fotodrafitrasa an-tanàn-dehibe, ny fitaovana ary ny angona momba ny faritra amin'ny sarintany iray."
+    },
+    "indicators": {
+      "title": "Tondro momba ny faritra",
+      "text": "Ampitahao ny toetry, ny fitsinjarana ary ny fivoaran'ny fotodrafitrasa amin'ny alalan'ny tondro mazava."
+    },
+    "decision": {
+      "title": "Fanampiana amin'ny fanapahan-kevitra",
+      "text": "Omeo ny mpanapa-kevitra topim-baovao ankapobeny momba ny filana, ny laharam-pahamehana ary ny fandrosoan'ny tetikasa."
+    },
+    "workflowTitle": "Avy amin'ny fitiliana ka hatramin'ny fanapahan-kevitra",
+    "workflow": {
+      "diagnose": "Mamantatra",
+      "map": "Manamboatra sarintany",
+      "analyze": "Manadihady",
+      "prioritize": "Mametraka laharam-pahamehana",
+      "decide": "Manapa-kevitra"
+    },
+    "workflowDesc": {
+      "diagnose": "Angony ny angona misy ary fantaro ny filana sy ny tsy fahampian'ny fotodrafitrasa an-tanàn-dehibe.",
+      "map": "Asio eo amin'ny sarintany mifandraika ny fitaovana, ny faritra voakasika ary ny olana.",
+      "analyze": "Diniho ny tondro mba handrefesana ny toetry ny fotodrafitrasa sy hampitahana ny faritra.",
+      "prioritize": "Alaharo ny fandraisana an-tanana araka ny maha-vonoa azy, ny vokany ary ny loharano.",
+      "decide": "Manolora famintinana mazava ho an'ny mpanapa-kevitra mba hitarika ny hetsika sy ny fampiasam-bola."
+    }
+  },
   "portal": {
     "overview": "Fampahafantarana ny vavahady",
     "help": "Fanampiana",
-    "helpMessage": "Tongasoa eto amin'ny vavahady MATAC. Misafidiana fiteny na midira amin'ny kaontinao mba hanohizana.",
-    "sideDescription": "Natao ho an’ny ministera misahana ny fandrindrana ny tanàn-dehibe, ny kaominina malagasy, ny sampan-draharaha teknika isam-paritra, ny solontena ary ny mpampiasa.",
+    "helpMessage": "Mijery ny fotodrafitrasa an-tanàn-dehibe amin'ny sarintany, diniho ny tondro ary midira amin'ny tabilao fanaraha-maso.",
+    "sideDescription": "Famolavolana sy fanatsarana tabilao fanaraha-maso mifototra amin'ny sarintany mba hanamora ny fanapahan-kevitra momba ny fotodrafitrasa an-tanàn-dehibe.",
     "statistics": "Tarehimarika momba ny rafitra",
     "communes": "Kaominina",
     "permits": "Fahazoan-dalana nomena",
     "tagline": "Serivisy ho an'ny daholobe, amin'ny fomba tsotra.",
-    "title1": "Faritra voalamina kokoa.",
-    "title2": "Dingana mazava kokoa.",
+    "title1": "Jereo ny faritra.",
+    "title2": "Manapa-kevitra amin'ny angona.",
     "f1Title": "Fitantanana ny fahazoan-dalana",
     "f1Text": "Natao ho an’ny ministera misahana ny fandrindrana ny tanàn-dehibe sy ny kaominina malagasy mba hanangonana ny fangatahana momba ny fanorenana.",
     "f1Tag1": "Fahombiazana",

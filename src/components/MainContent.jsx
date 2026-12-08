@@ -3,57 +3,70 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { loginWithYaho, registerWithYaho } from "../auth/authActions";
 import { AuthContext } from "../context/AuthContext";
-import { Building2, Map, Moon, Sun, Languages, CircleHelp, ArrowRight } from "lucide-react";
+import {
+  Moon,
+  Sun,
+  Languages,
+  CircleHelp,
+  ArrowRight,
+  MapPin,
+  Building2,
+  Landmark,
+  CheckCircle2,
+  FileCheck2,
+  Users,
+  ShieldCheck,
+} from "lucide-react";
 
-import mdat from "../assets/logo/MDAT.webp";
 import logoUF from "../assets/logo/logoUF.webp";
-import oatf from "../assets/logo/OATF.webp";
-import pnud from "../assets/logo/pnudlogo.webp";
-import republique from "../assets/logo/REPUBLIQUE.webp";
 
 const GREEN = "#269745";
 
 const FONT = { fontFamily: "'Space Grotesk', system-ui, sans-serif" };
-
-// Image de fond du panneau gauche (dans /public) : adaptez le nom du fichier
-const BG_IMAGE = "/batiment.webp"
-
-// Chiffres statiques : à remplacer par l'API si besoin
-const METRICS = [
-  { value: "1.2k+", key: "communes", fallback: "Communes" },
-  { value: "24k", key: "permits", fallback: "Permis Délivrés" },
-];
+const SERIF = { fontFamily: "'Fraunces', Georgia, serif", fontWeight: 300 };
 
 const FEATURES = [
   {
-    key: "f1",
-    icon: Building2,
-    title: "Gestion des Autorisations",
-    desc: "Destiné aux ministères en charge de l'urbanisme et aux communes malgaches pour centraliser les demandes d'alignement et de construction.",
-    tags: [
-      { key: "efficiency", fallback: "Efficacité" },
-      { key: "transparency", fallback: "Transparence" },
-    ],
+    key: "map",
+    title: "Carte interactive",
+    desc: "Visualisez les infrastructures urbaines, les équipements et les données territoriales sur une interface cartographique unique.",
+    icon: MapPin,
   },
   {
-    key: "f2",
-    icon: Map,
-    title: "Cadastre & Territoire",
-    desc: "Accédez aux services techniques régionaux et aux outils SIG pour une vision précise de l'occupation des sols.",
-    tags: [
-      { key: "gis", fallback: "SIG" },
-      { key: "precision", fallback: "Précision" },
-    ],
+    key: "indicators",
+    title: "Indicateurs territoriaux",
+    desc: "Comparez l'état, la répartition et l'évolution des infrastructures à partir d'indicateurs clairs et structurés.",
+    icon: Building2,
+  },
+  {
+    key: "decision",
+    title: "Aide à la décision",
+    desc: "Donnez aux décideurs une vue synthétique des besoins, des priorités et de l'avancement des projets urbains.",
+    icon: ShieldCheck,
   },
 ];
 
-// Partenaires : noms d'affichage à ajuster si besoin
-const PARTNERS = [
-  { label: "MDAT", logo: mdat },
-  { label: "UF", logo: logoUF },
-  { label: "OATF", logo: oatf },
-  { label: "PNUD", logo: pnud },
-  { label: "République", logo: republique },
+const ANIMATIONS = `
+@keyframes matac-rise { from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: none } }
+@media (prefers-reduced-motion: no-preference) {
+  .matac-rise { animation: matac-rise .9s cubic-bezier(.2,.7,.2,1) both }
+}`;
+
+const STEP_DESCRIPTIONS = {
+  diagnose: "Recueillir les données disponibles et identifier les besoins ainsi que les déficits des infrastructures urbaines.",
+  map: "Localiser les équipements, les territoires concernés et les enjeux sur une carte interactive.",
+  analyze: "Analyser les indicateurs pour mesurer l'état des infrastructures et comparer les situations territoriales.",
+  prioritize: "Classer les interventions selon leur urgence, leur impact et les ressources disponibles.",
+  decide: "Présenter une synthèse claire aux décideurs pour orienter les actions et les investissements.",
+};
+
+// Diagnostic et processus d'aide à la décision
+const WORKFLOW = [
+  { key: "diagnose", fallback: "Diagnostiquer" },
+  { key: "map", fallback: "Cartographier" },
+  { key: "analyze", fallback: "Analyser" },
+  { key: "prioritize", fallback: "Prioriser" },
+  { key: "decide", fallback: "Décider" },
 ];
 
 const MainContent = () => {
@@ -62,6 +75,7 @@ const MainContent = () => {
   const [helpOpen, setHelpOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const actionsRef = useRef(null);
+  const [step, setStep] = useState(0);
 
   // Ferme les menus (langue, aide) au clic à l'extérieur
   useEffect(() => {
@@ -74,6 +88,7 @@ const MainContent = () => {
     document.addEventListener("mousedown", onClickOutside);
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, []);
+
   const [dark, setDark] = useState(
     () => localStorage.getItem("darkMode") === "true"
   );
@@ -90,7 +105,7 @@ const MainContent = () => {
     link.id = id;
     link.rel = "stylesheet";
     link.href =
-      "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap";
+      "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,300&display=swap";
     document.head.appendChild(link);
   }, []);
 
@@ -130,60 +145,38 @@ const MainContent = () => {
 
   return (
     <div
-      
-      className="flex min-h-screen flex-col bg-white text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-white lg:flex-row"
+      style={FONT}
+      className="min-h-screen overflow-hidden bg-[#f7f8f5] text-[#17251c] transition-colors duration-300 dark:bg-[#09110d] dark:text-[#eef5ef]"
     >
-      {/* Panneau gauche */}
-      <aside
-        className="relative flex flex-col justify-between overflow-hidden bg-slate-900 px-8 py-10 text-white lg:w-[30%] lg:min-w-[340px] lg:px-12"
-        style={{
-          backgroundImage: `linear-gradient(180deg, rgba(15,23,42,.18), rgba(15,23,42,.55)), url('${BG_IMAGE}')`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
-      >
-        <div>
-          <h2 className="text-4xl font-bold tracking-tight">MATAC.</h2>
-          <p className="mt-2 text-[10px] uppercase tracking-wide text-slate-200">
-            {t("portal.brandSubtitle", "Aménagement du territoire & urbanisme")}
-          </p>
-          <div className="mt-2 h-0.5 w-10" style={{ backgroundColor: GREEN }} />
-        </div>
-
-        <div className="my-10">
-          <p className="max-w-sm text-xl font-medium leading-relaxed lg:text-2xl">
-            {t("portal.sideDescription")}
-          </p>
-
-          <div className="mt-8 rounded-xl border border-white/30 bg-white/10 p-5 backdrop-blur-md">
-            <p className="text-[10px] uppercase tracking-wide text-slate-100">
-              {t("portal.statistics", "Métriques du système")}
-            </p>
-            <div className="mt-3 flex justify-between gap-6">
-              {METRICS.map((m) => (
-                <div key={m.key}>
-                  <div className="text-3xl font-semibold">{m.value}</div>
-                  <div className="text-[11px] text-slate-100">
-                    {t(`portal.${m.key}`, m.fallback)}
-                  </div>
-                </div>
-              ))}
-            </div>
+      <style>{ANIMATIONS}</style>
+      <div className="relative mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+        <div className="pointer-events-none absolute -right-48 top-20 h-[420px] w-[420px] rounded-full bg-[#269745]/[0.07] blur-3xl" />
+        <header className="relative z-30 flex h-20 items-center justify-between border-b border-[#17251c]/10 dark:border-white/10">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              className="hidden items-center gap-3 text-left sm:flex"
+              aria-label="Retour en haut"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#269745] text-sm font-bold text-white shadow-[0_8px_24px_rgba(38,151,69,.22)]">
+                M
+              </span>
+              <span>
+                <span className="block text-lg font-bold leading-none tracking-[.12em]">MATAC</span>
+                <span className="mt-1 block text-[9px] font-semibold uppercase tracking-[.18em] text-slate-500 dark:text-slate-400">
+                  Urbanisme Madagascar
+                </span>
+              </span>
+            </button>
+            <img
+              src={logoUF}
+              alt="Université de Fianarantsoa"
+              title="Université de Fianarantsoa"
+              className="h-10 w-10 rounded-md border border-[#17251c]/10 bg-white p-1.5 object-contain shadow-sm dark:border-white/10 sm:h-12 sm:w-12"
+            />
           </div>
-        </div>
-
-        <p className="text-[10px] text-slate-200">
-          © {new Date().getFullYear()} MATAC - République de Madagascar
-        </p>
-      </aside>
-
-      {/* Panneau droit */}
-      <div className="flex flex-1 flex-col">
-        <header className="flex items-center justify-between px-6 py-5 lg:px-12">
-          <span className="text-[11px] font-medium uppercase tracking-wide text-slate-700 dark:text-slate-300">
-            {t("portal.overview", "Présentation du portail")}
-          </span>
-          <div ref={actionsRef} className="flex items-center gap-1">
+          <div ref={actionsRef} className="ml-2 flex shrink-0 items-center gap-1">
             <div className="relative">
               <button
                 type="button"
@@ -252,8 +245,8 @@ const MainContent = () => {
                   className="absolute right-0 top-full z-20 mt-2 w-72 rounded-lg border border-slate-200 bg-white p-4 text-xs leading-relaxed text-slate-600 shadow-lg dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
                 >
                   {t(
-                    "portal.helpMessage",
-                    "Bienvenue sur le portail MATAC. Choisissez une langue ou connectez-vous pour continuer."
+                    "dash.helpMessage",
+                    "Choisissez une langue, puis connectez-vous pour accéder au tableau de bord."
                   )}
                 </div>
               )}
@@ -261,91 +254,159 @@ const MainContent = () => {
           </div>
         </header>
 
-        <section className="flex-1 px-6 pb-10 pt-6 lg:px-12 lg:pt-12">
-          <div>
-            <p className="mb-3 text-[11px] font-medium uppercase tracking-wide" style={{ color: GREEN }}>
-              {t("portal.tagline", "Le service public, simplement.")}
-            </p>
-            <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-[44px]">
-              {t("portal.title1", "Un territoire mieux organisé.")}
-              <br />
-              {t("portal.title2", "Des démarches plus claires.")}
-            </h1>
+        <main>
+          {/* Accueil */}
+          <section className="grid min-h-[640px] items-center gap-12 py-14 lg:grid-cols-[1.08fr_.92fr] lg:py-20">
+            <div className="relative z-10 max-w-2xl">
+              <div className="matac-rise inline-flex items-center gap-2 rounded-full border border-[#269745]/20 bg-white px-3 py-2 text-[11px] font-semibold uppercase tracking-[.16em] text-[#1e7a38] shadow-sm dark:border-[#269745]/30 dark:bg-[#101a14] dark:text-green-400">
+                <span className="h-2 w-2 rounded-full bg-[#269745]" />
+                Tableau de bord cartographique
+              </div>
+              <h1 style={{ ...SERIF, animationDelay: ".12s" }} className="matac-rise mt-7 max-w-2xl text-[48px] leading-[1.02] tracking-tight sm:text-[68px] lg:text-[76px]">
+                {t("portal.title1", "Voir le territoire.")}
+                <em className="mt-2 block text-[#269745]" style={{ fontWeight: 300 }}>
+                  {t("portal.title2", "Décider avec les données.")}
+                </em>
+              </h1>
+              <p style={{ animationDelay: ".24s" }} className="matac-rise mt-7 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-400 sm:text-lg">
+                {t("portal.sideDescription", "Conception et optimisation d'un tableau de bord cartographique pour faciliter la prise de décision sur les infrastructures urbaines.")}
+              </p>
+              <div style={{ animationDelay: ".36s" }} className="matac-rise mt-9 flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={handleLogin}
+                  className="group inline-flex min-h-14 items-center gap-3 rounded-xl bg-[#17251c] px-7 text-sm font-semibold text-white shadow-[0_14px_32px_rgba(23,37,28,.16)] transition-all hover:-translate-y-0.5 hover:bg-[#269745] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#269745] dark:bg-[#eef5ef] dark:text-[#17251c] dark:hover:bg-[#269745] dark:hover:text-white"
+                >
+                  {user ? userName : t("portal.login", "Se connecter")}
+                  <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
+                </button>
+                {!user && (
+                  <button type="button" onClick={registerWithYaho} className="min-h-14 px-3 text-sm font-semibold underline decoration-[#269745]/40 decoration-2 underline-offset-8 transition-colors hover:text-[#269745] focus-visible:outline-2 focus-visible:outline-[#269745]">
+                    {t("portal.register", "Créer un compte")}
+                  </button>
+                )}
+              </div>
+              <div className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <span className="flex items-center gap-2"><CheckCircle2 size={15} className="text-[#269745]" /> Carte interactive</span>
+                <span className="flex items-center gap-2"><CheckCircle2 size={15} className="text-[#269745]" /> Indicateurs à jour</span>
+              </div>
+            </div>
 
-            <div className="mt-10 divide-y divide-slate-200 dark:divide-slate-800">
-              {FEATURES.map(({ key, icon: Icon, title, desc, tags }) => (
-                <article key={key} className="flex gap-5 py-6 first:pt-0">
-                  <div
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl"
-                    style={{ backgroundColor: "rgba(38,151,69,.12)", color: GREEN }}
-                  >
-                    <Icon size={22} />
-                  </div>
+            <div className="relative mx-auto w-full max-w-[520px] lg:mx-0 lg:ml-auto">
+              <div className="relative min-h-[500px] overflow-hidden rounded-[32px] bg-[#10251a] p-5 shadow-[0_28px_70px_rgba(23,37,28,.18)] sm:p-7">
+                <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,.14) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.14) 1px, transparent 1px)", backgroundSize: "38px 38px" }} />
+                <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full border-[45px] border-[#269745]/30" />
+                <div className="relative flex items-center justify-between text-white">
                   <div>
-                    <h3 className="text-lg font-semibold">{t(`portal.${key}Title`, title)}</h3>
-                    <p className="mt-1 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                      {t(`portal.${key}Text`, desc)}
-                    </p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {tags.map((tag, i) => (
-                        <span
-                          key={tag.key}
-                          className="rounded-md px-2 py-0.5 text-[11px] font-medium"
-                          style={{ backgroundColor: "rgba(38,151,69,.12)", color: "#1e7a38" }}
-                        >
-                          {t(`portal.${key}Tag${i + 1}`, tag.fallback)}
-                        </span>
-                      ))}
-                    </div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[.18em] text-white/60">Vue territoriale</p>
+                    <p className="mt-1 font-semibold">Antananarivo</p>
                   </div>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10">
+                    <Landmark size={18} />
+                  </span>
+                </div>
+
+                <div className="relative mt-8 rounded-2xl border border-white/10 bg-white/[0.08] p-5 backdrop-blur-sm">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <p className="text-xs text-white/60">Synthèse urbaine</p>
+                      <p className="mt-2 text-2xl font-bold text-white">Infrastructures</p>
+                    </div>
+                    <span className="rounded-full bg-[#82cf99] px-3 py-1.5 text-[10px] font-bold text-[#10251a]">ACTUEL</span>
+                  </div>
+                  <div className="mt-7 grid grid-cols-3 gap-2">
+                    {[["Bâtiments", 100], ["Routes", 68], ["Équipements", 38]].map(([label, value]) => (
+                      <div key={label} className="rounded-xl bg-white/[0.08] p-3">
+                        <FileCheck2 size={17} className="text-[#82cf99]" />
+                        <p className="mt-2 text-[10px] text-white/70">{label}</p>
+                        <div className="mt-4 h-1.5 rounded-full bg-white/15">
+                          <div className="h-full rounded-full bg-[#82cf99]" style={{ width: `${value}%` }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="relative mt-5 grid grid-cols-[1fr_1.15fr] gap-4">
+                  <div className="rounded-2xl bg-[#269745] p-5 text-white">
+                    <Users size={20} />
+                    <p className="mt-8 text-3xl font-bold">3</p>
+                    <p className="mt-1 text-xs text-white/75">axes de décision</p>
+                  </div>
+                  <div className="rounded-2xl bg-[#f1f4ed] p-5 text-[#17251c]">
+                    <div className="flex items-center justify-between">
+                      <MapPin size={20} className="text-[#269745]" />
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-[#269745]">MATAC</span>
+                    </div>
+                    <p className="mt-8 text-sm font-bold">Carte & indicateurs</p>
+                    <p className="mt-2 text-xs leading-5 text-slate-500">Une vision partagée des données urbaines.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Trois piliers */}
+          <section className="border-y border-[#17251c]/10 py-20 dark:border-white/10">
+            <div className="mb-10 flex items-end justify-between gap-6">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[.18em] text-[#269745]">Un service complet</p>
+                <h2 style={SERIF} className="mt-3 text-4xl sm:text-5xl">Transformer les données en décisions</h2>
+              </div>
+            </div>
+            <div className="grid gap-5 md:grid-cols-3">
+              {FEATURES.map(({ key, title, desc, icon: Icon }, i) => (
+                <article key={key} className="group rounded-2xl border border-[#17251c]/10 bg-white p-7 transition duration-300 hover:-translate-y-1 hover:border-[#269745]/40 hover:shadow-[0_18px_45px_rgba(23,37,28,.08)] dark:border-white/10 dark:bg-[#101813]">
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#edf6ef] text-[#269745] dark:bg-[#269745]/15">
+                      <Icon size={22} strokeWidth={1.8} />
+                    </span>
+                    <span style={SERIF} className="text-sm italic text-slate-400">0{i + 1}</span>
+                  </div>
+                  <h3 style={SERIF} className="mt-7 text-2xl">{t(`dash.${key}.title`, title)}</h3>
+                  <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-400">
+                    {t(`dash.${key}.text`, desc)}
+                  </p>
                 </article>
               ))}
             </div>
+          </section>
 
-            <div className="border-t border-slate-200 pt-6 dark:border-slate-800">
-              <p className="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                {t("portal.partners", "Nos partenaires institutionnels")}
-              </p>
-              <ul className="mt-4 grid grid-cols-3 justify-items-center gap-4 sm:grid-cols-5">
-                {PARTNERS.map((p) => (
-                  <li key={p.label} className="flex flex-col items-center gap-2 text-center">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-slate-100 p-2 dark:bg-slate-100">
-                      <img src={p.logo} alt={p.label} className="h-full w-full object-contain" />
-                    </div>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400">{p.label}</span>
-                  </li>
-                ))}
-              </ul>
+          {/* Circuit de décision */}
+          <section className="py-20">
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="text-xs font-bold uppercase tracking-[.18em] text-[#269745]">Processus transparent</p>
+              <h2 style={SERIF} className="mt-3 text-4xl sm:text-5xl">
+                {t("dash.workflowTitle", "Du diagnostic à la décision")}
+              </h2>
             </div>
-          </div>
-        </section>
+            <ol className="mt-12 grid gap-2 sm:grid-cols-5 sm:gap-0">
+              {WORKFLOW.map((w, i) => (
+                <li key={w.key} className="flex">
+                  <button
+                    type="button"
+                    onClick={() => setStep(i)}
+                    aria-current={step === i ? "step" : undefined}
+                    className={`relative w-full border-l-2 py-2 pl-6 text-left text-sm transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-[#269745] sm:border-l-0 sm:border-t-2 sm:px-3 sm:pt-6 sm:text-center ${
+                      i <= step ? "border-[#269745]" : "border-[#269745]/20"
+                    } ${step === i ? "font-semibold" : "text-slate-500 dark:text-slate-400"}`}
+                  >
+                    <span aria-hidden="true" className={`absolute -left-[8px] top-2 h-3.5 w-3.5 rounded-full border-2 border-[#269745] transition sm:-top-[8px] sm:left-1/2 sm:-translate-x-1/2 ${i <= step ? "bg-[#269745]" : "bg-[#faf9f6] dark:bg-[#0c120e]"} ${step === i ? "ring-4 ring-[#269745]/25" : ""}`} />
+                    {t(`dash.workflow.${w.key}`, w.fallback)}
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <p key={step} aria-live="polite" style={SERIF} className="matac-rise mx-auto mt-10 min-h-[4rem] max-w-xl text-center text-xl italic leading-relaxed">
+              {t(`dash.workflowDesc.${WORKFLOW[step].key}`, STEP_DESCRIPTIONS[WORKFLOW[step].key])}
+            </p>
+          </section>
+        </main>
 
-        <footer className="flex items-center justify-between border-t border-slate-200 px-6 py-5 dark:border-slate-800 lg:px-12">
-          <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="h-0.5 w-6 rounded" style={{ backgroundColor: GREEN }} />
-            <span className="h-0.5 w-3 rounded bg-slate-200 dark:bg-slate-700" />
-            <span className="h-0.5 w-3 rounded bg-slate-200 dark:bg-slate-700" />
-          </div>
-          <div className="flex items-center gap-3">
-            {!user && (
-              <button
-                type="button"
-                onClick={registerWithYaho}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-900 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-[#269745] dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
-              >
-                {t("portal.register", "Inscription")}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={handleLogin}
-              className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1e7a38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#269745]"
-              style={{ backgroundColor: GREEN }}
-            >
-              {user ? userName : t("portal.login", "Se connecter")}
-              <ArrowRight size={14} />
-            </button>
-          </div>
+        <footer className="border-t border-[#17251c]/10 py-10 dark:border-white/10">
+          <p className="mt-8 text-center text-xs text-slate-500">
+            © {new Date().getFullYear()} MATAC - République de Madagascar
+          </p>
         </footer>
       </div>
     </div>

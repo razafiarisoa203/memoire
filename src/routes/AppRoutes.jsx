@@ -1,5 +1,5 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
-import { useContext, useEffect } from "react";
+import { BrowserRouter as Router, Routes, Route, Navigate, Link, useLocation } from "react-router-dom";
+import { lazy, Suspense, useContext, useEffect } from "react";
 
 // Auth SSO
 import Callback from "../pages/Authentification/Callback";
@@ -9,22 +9,7 @@ import RegisterComplete from "../pages/Authentification/RegisterComplete";
 import HomePage from "../pages/HomePage";
 import DashboardClient from "../pages/DashboardClient";
 
-// Alignement
-import Allignement from "../pages/Allignement";
-import AlignmentDetailsPage from "../pages/AlignmentDetailsPage";
-import AlignmentListPage from "../pages/AlignmentListPage";
 
-// Autres
-import PermisConstruction from "../components/PermisConstruction";
-import ConstructionListPage from "../pages/ConstructionListPage";
-import ConstructionDetailsPage from '../pages/ConstructionDetailsPage';
-import PermisRemblai from '../pages/PermisRemblai';
-import PrescriptionUrbanisme from '../pages/PrescriptionUrbanisme';
-
-// Admin & Profile
-import AdminDashboard from "../pages/Admin/AdminDashboard";
-import UsersList from "../components/Users/UsersList";
-import RoleManagement from "../pages/RoleAppli/Role";
 
 // Route protégée (vérifie le JWT via /serviceauth/auth/verify-token)
 import PrivateRoute from "../components/auth/PrivateRoute";
@@ -32,6 +17,40 @@ import AuthenticatedRoute from "../components/auth/AuthenticatedRoute";
 import ProfileRequiredRoute from "../components/auth/ProfileRequiredRoute";
 import { AuthContext } from "../context/AuthContext";
 import { getProfileCompletion } from "../utils/profileUtils";
+import RequireRole from "../features/admin/RequireRole";
+
+const AdminLayout = lazy(() => import("../features/admin/components/AdminLayout"));
+const RolesAndPermissionsPage = lazy(() => import("../features/admin/pages/RolesAndPermissionsPage"));
+const LayersPage = lazy(() => import("../features/admin/pages/LayersPage"));
+const ReferentialsPage = lazy(() => import("../features/admin/pages/ReferentialsPage"));
+const SettingsPage = lazy(() => import("../features/admin/pages/SettingsPage"));
+const AuditPage = lazy(() => import("../features/admin/pages/AuditPage"));
+const BackupsPage = lazy(() => import("../features/admin/pages/BackupsPage"));
+const SuperAdminDashboardPage = lazy(() => import("../pages/Roles/superadmin/index"));
+const SuperAdminUsersPage = lazy(() => import("../pages/Roles/superadmin/UsersManagementPage"));
+const AdminOfficeDashboardPage = lazy(() => import("../features/admin/pages/AdminOfficeDashboardPage"));
+const BDLUDashboardPage = lazy(() => import("../pages/Roles/bdlu"));
+const BDLUFichesTechniquesPage = lazy(() => import("../pages/Roles/bdlu/FichesTechniquesPage"));
+const BDLUActionsServicesPage = lazy(() => import("../pages/Roles/bdlu/ActionsServicesPage"));
+const AccessSelectionPage = lazy(() => import("../pages/AccessSelectionPage"));
+const CitizenMapPage = lazy(() => import("../components/cartographie/CitizenMap"));
+const SUPER_ADMIN_ROLES = ["SUPER-ADMIN", "SUPERADMIN", "SUPER_ADMIN", "SUPER ADMIN"];
+
+const AdminPageFallback = () => (
+  <div role="status" className="flex min-h-64 items-center justify-center text-sm text-slate-600">
+    Chargement de l’espace d’administration…
+  </div>
+);
+
+const AccessDeniedPage = () => (
+  <main className="flex min-h-screen items-center justify-center bg-slate-100 p-6">
+    <section className="max-w-md rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+      <h1 className="text-2xl font-bold text-slate-900">Accès refusé</h1>
+      <p className="mt-2 text-slate-600">Votre compte ne dispose pas du rôle requis pour consulter cette page.</p>
+      <Link to="/" className="mt-5 inline-flex rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">Retour à l’accueil</Link>
+    </section>
+  </main>
+);
 
 function ProfileVerificationLogger() {
   const { pathname } = useLocation();
@@ -59,7 +78,17 @@ function App() {
       <Routes>
         {/* Public */}
         <Route path="/" element={<HomePage />} />
+        <Route path="/connexion" element={<HomePage />} />
+        <Route path="/403" element={<AccessDeniedPage />} />
         <Route path="/callback" element={<Callback />} />
+        <Route
+          path="/access-selection"
+          element={
+            <Suspense fallback={<AdminPageFallback />}>
+              <AccessSelectionPage />
+            </Suspense>
+          }
+        />
         <Route
           path="/register-complete"
           element={
@@ -68,17 +97,28 @@ function App() {
             </AuthenticatedRoute>
           }
         />
-        <Route path="/permis" element={<PermisConstruction />} />
+        
 
         {/* Protected Routes */}
         <Route
-            path="/dashboard"
+          path="/dashboard"
+          element={
+            <ProfileRequiredRoute>
+              <DashboardClient />
+            </ProfileRequiredRoute>
+          }
+        >
+          <Route
+            path="carte"
             element={
-              <ProfileRequiredRoute>
-                <DashboardClient />
-              </ProfileRequiredRoute>
+              <Suspense fallback={<AdminPageFallback />}>
+                <div className="h-full min-h-[400px]">
+                  <CitizenMapPage />
+                </div>
+              </Suspense>
             }
           />
+        </Route>
         <Route
           path="/dashboard-client"
           element={
@@ -88,92 +128,54 @@ function App() {
           }
         />
 
-        {/* Alignement */}
-        <Route
-          path="/alignement"
-          element={
-            <ProfileRequiredRoute>
-              <Allignement />
-            </ProfileRequiredRoute>
-          }
-        />
-        <Route
-          path="/alignement-list"
-          element={
-            <ProfileRequiredRoute>
-              <AlignmentListPage />
-            </ProfileRequiredRoute>
-          }
-        />
-        <Route
-          path="/alignment-details/:id"
-          element={
-            <ProfileRequiredRoute>
-              <AlignmentDetailsPage />
-            </ProfileRequiredRoute>
-          }
-        />
 
-        <Route
-          path="/prescription-urbanisme"
-          element={
-            <ProfileRequiredRoute>
-              <PrescriptionUrbanisme />
-            </ProfileRequiredRoute>
-          }
-        />
 
-        {/* Permis */}
+        {/* Espace Admin : gestion du service communal et paramètres de fonctionnement. */}
         <Route
-          path="/permis-list"
-          element={
-            <ProfileRequiredRoute>
-              <ConstructionListPage />
-            </ProfileRequiredRoute>
-          }
-        />
-        <Route
-          path="/permis-details/:id"
-          element={
-            <ProfileRequiredRoute>
-              <ConstructionDetailsPage />
-            </ProfileRequiredRoute>
-          }
-        />
-        <Route
-          path="/permis-remblai"
-          element={
-            <ProfileRequiredRoute>
-              <PermisRemblai />
-            </ProfileRequiredRoute>
-          }
-        />
+          path="/admin"
+          element={<RequireRole roles={["ADMIN"]}><Suspense fallback={<AdminPageFallback />}><AdminLayout /></Suspense></RequireRole>}
+        >
+          <Route index element={<Suspense fallback={<AdminPageFallback />}><AdminOfficeDashboardPage /></Suspense>} />
+          <Route path="referentiels" element={<Suspense fallback={<AdminPageFallback />}><ReferentialsPage /></Suspense>} />
+          <Route path="parametres" element={<Suspense fallback={<AdminPageFallback />}><SettingsPage /></Suspense>} />
+          <Route path="sauvegarde" element={<Suspense fallback={<AdminPageFallback />}><BackupsPage /></Suspense>} />
+          <Route path="*" element={<Navigate to="/admin" replace />} />
+        </Route>
 
-        {/* Admin */}
+        {/* Espace réservé à la gestion globale des comptes et des permissions. */}
         <Route
-          path="/admin-dashboard"
+          path="/superadmin"
           element={
-            <ProfileRequiredRoute>
-              <AdminDashboard />
-            </ProfileRequiredRoute>
+            <RequireRole roles={SUPER_ADMIN_ROLES}>
+              <Suspense fallback={<AdminPageFallback />}>
+                <AdminLayout />
+              </Suspense>
+            </RequireRole>
           }
-        />
+        >
+          <Route index element={<Suspense fallback={<AdminPageFallback />}><SuperAdminDashboardPage /></Suspense>} />
+          <Route path="utilisateurs" element={<Suspense fallback={<AdminPageFallback />}><SuperAdminUsersPage /></Suspense>} />
+          <Route path="roles" element={<Suspense fallback={<AdminPageFallback />}><RolesAndPermissionsPage /></Suspense>} />
+          <Route path="audit" element={<Suspense fallback={<AdminPageFallback />}><AuditPage /></Suspense>} />
+          <Route path="*" element={<Navigate to="/superadmin" replace />} />
+        </Route>
+
+        {/* Les fonctions opérationnelles du BDLU sont réservées à ce rôle. */}
         <Route
-          path="/users"
-          element={
-            <ProfileRequiredRoute>
-              <UsersList />
-            </ProfileRequiredRoute>
-          }
-        />
-        <Route
-          path="/RoleManagement"
-          element={
-            <ProfileRequiredRoute>
-              <RoleManagement />
-            </ProfileRequiredRoute>
-          }
-        />
+          path="/bdlu"
+          element={<RequireRole roles={["BDLU"]}><Suspense fallback={<AdminPageFallback />}><AdminLayout /></Suspense></RequireRole>}
+        >
+          <Route index element={<Suspense fallback={<AdminPageFallback />}><BDLUDashboardPage /></Suspense>} />
+          <Route path="couches" element={<Suspense fallback={<AdminPageFallback />}><LayersPage /></Suspense>} />
+          <Route path="fiches-techniques" element={<Suspense fallback={<AdminPageFallback />}><BDLUFichesTechniquesPage /></Suspense>} />
+          <Route path="actions-services" element={<Suspense fallback={<AdminPageFallback />}><BDLUActionsServicesPage /></Suspense>} />
+          <Route path="*" element={<Navigate to="/bdlu" replace />} />
+        </Route>
+
+        {/* Anciennes URLs : la gestion des comptes et des rôles appartient au Super Admin. */}
+        <Route path="/admin-dashboard" element={<Navigate to="/admin" replace />} />
+        <Route path="/users" element={<Navigate to="/superadmin/utilisateurs" replace />} />
+        <Route path="/RoleManagement" element={<Navigate to="/superadmin/roles" replace />} />
 
         {/* Catch-all pour les routes inconnues */}
         <Route path="*" element={<Navigate to="/" replace />} />

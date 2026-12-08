@@ -50,7 +50,14 @@ Frontend Matac is a modern web application built using React and Vite, designed 
    ```
 
 ### Environment Setup
-No specific environment variables are detected in the codebase. Ensure that your Node.js environment is correctly configured.
+Copy the example file and adjust the values for your environment:
+```bash
+cp .env.example .env
+```
+The application requires the following variables (see `.env.example`):
+`VITE_API_URL`, `VITE_API_BASE_URL`, `VITE_APP_ID`, `VITE_GEOSERVER_URL`,
+`VITE_WORKSPACE`, `VITE_KEYCLOAK_URL`, `VITE_KEYCLOAK_REALM`,
+`VITE_KEYCLOAK_CLIENT_ID` and `VITE_KEYCLOAK_REDIRECT_URI`.
 
 ## Usage
 

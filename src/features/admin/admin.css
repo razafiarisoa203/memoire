@@ -1,0 +1,35 @@
+@reference "tailwindcss";
+
+.admin-field {
+  @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100;
+}
+
+.admin-button-primary {
+  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+.admin-button-secondary {
+  @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+.admin-icon-button {
+  @apply inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.admin-table {
+  @apply min-w-full border-separate border-spacing-0 text-left text-sm;
+}
+
+.admin-table thead th {
+  @apply whitespace-nowrap border-b border-slate-200 bg-slate-50 px-3 py-3 text-xs font-semibold uppercase tracking-wide text-slate-600;
+}
+
+.admin-table tbody td,
+.admin-table tbody th {
+  @apply border-b border-slate-100 px-3 py-3 align-middle text-slate-600;
+}
+
+.admin-table tbody tr:last-child td,
+.admin-table tbody tr:last-child th {
+  @apply border-b-0;
+}

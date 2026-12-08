@@ -1,3 +1,5 @@
+import L from "leaflet";
+
 // src/utils/mapUtils.js
 export const getBoundsFromGeoJSON = (feature) => {
   if (!feature?.geometry) return null;

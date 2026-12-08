@@ -52,7 +52,7 @@ const AdminAccessDialog = ({ onClose, token, userData }) => {
     localStorage.setItem('isAdminView', 'true');
     // Rediriger vers une route admin temporaire pour les tests
     // À remplacer par l'URL réelle de l'admin plus tard
-    navigate('/admin-dashboard', { 
+    navigate('/admin', {
       state: { token },
       replace: true 
     });

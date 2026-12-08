@@ -1,24 +1,28 @@
 import axiosConfig from "./axios.config";
 import { getAppToken } from "./tokenStorage";
 
-const APP_ID = 15;
+const APP_ID = Number(import.meta.env.VITE_APP_ID) || 65;
 
 // Service pour la gestion des rôles
 export const roleService = {
   // Récupérer tous les rôles pour l'application MATAC
   async getRoles() {
-    try {
-      const token = getAppToken();
-      if (!token) throw new Error('Non authentifié');
-      const response = await axiosConfig.get(`serviceauth/roles/application/${APP_ID}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      // Selon le backend, la réponse peut être dans data.data ou juste data
-      if (!response.data || !Array.isArray(response.data.data)) throw new Error('Format de réponse inattendu pour les rôles');
-      return response.data.data;
-    } catch (error) {
-      throw error;
-    }
+    const token = getAppToken();
+    const response = await axiosConfig.get(`serviceauth/roles/application/${APP_ID}`, {
+      ...(token ? { headers: { Authorization: `Bearer ${token}` } } : { withCredentials: true })
+    });
+    const payload = response.data?.data;
+    const roles = Array.isArray(payload)
+      ? payload
+      : Array.isArray(payload?.roles)
+        ? payload.roles
+        : Array.isArray(response.data?.roles)
+          ? response.data.roles
+          : Array.isArray(response.data)
+            ? response.data
+            : null;
+    if (!roles) throw new Error('Format de réponse inattendu pour les rôles');
+    return roles;
   },
 
   // Attribuer un rôle à un utilisateur pour l'application MATAC
@@ -55,80 +59,55 @@ export const roleService = {
 
   // Récupérer les rôles d'un utilisateur pour l'application MATAC
   async getUserRoles(userId) {
+    if (!userId) throw new Error('ID utilisateur requis pour récupérer les rôles');
+
+    const token = getAppToken();
+    if (!token) throw new Error('Non authentifié');
+
+    const extractRoles = (data) => {
+      const payload = data?.data ?? data;
+      if (Array.isArray(payload)) return payload;
+      if (Array.isArray(payload?.roles)) return payload.roles;
+      if (Array.isArray(data?.roles)) return data.roles;
+      return data?.roles ? [data.roles] : [];
+    };
+
+    const headers = { Authorization: `Bearer ${token}` };
+    const appId = APP_ID;
+    let response;
+
     try {
-      if (!userId) {
-        console.error('ID utilisateur manquant pour la récupération des rôles');
-        return [];
-      }
-
-      const token = getAppToken();
-      if (!token) {
-        throw new Error('Non authentifié');
-      }
-
-      const matacAppId = import.meta.env.VITE_APP_ID;
-
+      response = await axiosConfig.get(
+        `serviceauth/users/${encodeURIComponent(String(userId))}/roles`,
+        { params: { applicationId: appId }, headers }
+      );
+    } catch {
       try {
-        const response = await axiosConfig.get(
-          `serviceauth/users/${userId}/roles`,
-          {
-            params: {
-              applicationId: matacAppId
-            },
-            headers: { Authorization: `Bearer ${token}` }
-          }
-        );
-
-        let roles = [];
-        if (response.data && Array.isArray(response.data.data)) {
-          roles = response.data.data;
-        } else if (response.data && response.data.roles) {
-          roles = Array.isArray(response.data.roles) ? response.data.roles : [response.data.roles];
-        } else if (Array.isArray(response.data)) {
-          roles = response.data;
-        }
-
-        roles = roles.map(role => ({
-          id: role.id || role.role_id,
-          role_id: role.role_id || role.id,
-          role_name: role.role_name || role.name || role.role_name,
-          role_slug: role.role_slug || role.slug || '',
-          application: role.application || {
-            app_id: role.app_id || role.application_id || matacAppId,
-            app_name: role.app_name || role.application_name || 'Inconnu'
-          },
-          application_id: role.application_id || (role.application ? role.application.app_id : null) || matacAppId,
-          ...role
-        }));
-        return roles;
-
-      } catch (endpointError) {
-
-        const response = await axiosConfig.get(
-          'serviceauth/roles',
-          {
-            params: {
-              userId: userId,
-              applicationId: matacAppId
-            },
-            headers: { Authorization: `Bearer ${token}` }
-          }
-        );
-
-        let roles = [];
-        if (response.data && Array.isArray(response.data.data)) {
-          roles = response.data.data;
-        } else if (response.data && response.data.roles) {
-          roles = Array.isArray(response.data.roles) ? response.data.roles : [response.data.roles];
-        } else if (Array.isArray(response.data)) {
-          roles = response.data;
-        }
-        return roles;
+        response = await axiosConfig.get('serviceauth/roles', {
+          params: { userId, applicationId: appId },
+          headers,
+        });
+      } catch (fallbackError) {
+        console.error('Erreur lors de la récupération des rôles utilisateur:', fallbackError);
+        throw fallbackError;
       }
-    } catch (error) {
-
-      return [];
     }
+
+    return extractRoles(response.data).map((entry) => {
+      const role = typeof entry === "string" ? { role_name: entry, role_slug: entry } : entry || {};
+      return {
+        ...role,
+        id: role.id || role.role_id,
+        role_id: role.role_id || role.id,
+        role_name: role.role_name || role.name || '',
+        role_slug: role.role_slug || role.slug || '',
+        application: role.application || {
+          app_id: role.app_id || role.application_id || appId,
+          app_name: role.app_name || role.application_name || 'Inconnu',
+        },
+        application_id: role.application_id || role.application?.app_id || appId,
+      };
+    });
   },
 
   // Récupérer tous les utilisateurs avec leurs rôles pour l'application MATAC

@@ -1,55 +1,79 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Users, Shield, Settings, ArrowLeft, Eye, User } from 'lucide-react';
-import KeyIcon from '@mui/icons-material/Key';
-import PersonAddAltIcon from '@mui/icons-material/PersonAddAlt';
-import ShieldIcon from '@mui/icons-material/Shield';
-import { toast } from 'react-toastify';
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  KeyRound,
+  Search,
+  Shield,
+  UserRound,
+  Users,
+} from "lucide-react";
+import { toast } from "react-toastify";
 
-import RolesList from '../../components/Roles/RolesList';
-import { useCitizenPhotos } from '../../hooks/useCitizenPhotos';
-import { roleService } from '../../services/api/roleService';
-import { getUsers } from '../../services/api/userService';
+import DataTable from "../../components/dashboard/DataTable";
+import StatCard from "../../components/dashboard/StatCard";
+import StatusBadge from "../../components/dashboard/StatusBadge";
+import HeaderDashboard from "../../components/HeaderDashboard";
+import RolesList from "../../components/Roles/RolesList";
+import Sidebar from "../../components/Sidebar";
+import { useCitizenPhotos } from "../../hooks/useCitizenPhotos";
+import { roleService } from "../../services/api/roleService";
+import { getUsers } from "../../services/api/userService";
 
 const AdminDashboard = () => {
-  const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('users');
-
+  const [activeTab, setActiveTab] = useState("users");
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const limit = 10;
 
   const [roles, setRoles] = useState([]);
   const [rolesLoading, setRolesLoading] = useState(true);
-  const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, totalPages: 1 });
-
-  const [roleToAdd, setRoleToAdd] = useState('');
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 1,
+  });
+  const [roleToAdd, setRoleToAdd] = useState("");
   const [roleActionLoading, setRoleActionLoading] = useState(false);
   const [profileUser, setProfileUser] = useState(null);
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 1024);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
-  // Utilisation du Custom Hook pour les photos
   const photos = useCitizenPhotos(users);
 
-  // Charger la liste des rôles
+  useEffect(() => {
+    const handleResize = () => {
+      const mobile = window.innerWidth < 1024;
+      setIsMobile(mobile);
+      if (!mobile) setIsSidebarOpen(false);
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   useEffect(() => {
     const loadRoles = async () => {
       try {
         const rolesData = await roleService.getRoles();
         setRoles(rolesData || []);
       } catch (error) {
-        console.error('Erreur chargement rôles:', error);
-        toast.error('Erreur lors du chargement des rôles');
+        console.error("Erreur chargement rôles:", error);
+        toast.error("Erreur lors du chargement des rôles");
       } finally {
         setRolesLoading(false);
       }
     };
+
     loadRoles();
   }, []);
 
-  // Debounce de recherche (retour à la page 1 quand le terme change)
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearchTerm(searchTerm);
@@ -58,36 +82,37 @@ const AdminDashboard = () => {
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  // Extraction de liste unifiée des réponses API
   const extractUsersList = (response) => {
     if (Array.isArray(response)) return response;
-    if (Array.isArray(response?.data)) return response.data;
     if (Array.isArray(response?.users)) return response.users;
+    if (Array.isArray(response?.data)) return response.data;
+    if (Array.isArray(response?.users?.data)) return response.users.data;
     if (Array.isArray(response?.data?.users)) return response.data.users;
     if (Array.isArray(response?.data?.items)) return response.data.items;
     return [];
   };
 
-  // Chargement des utilisateurs.
-  // showLoader = false : rafraîchissement silencieux (après ajout/retrait de rôle)
   const fetchUsersData = useCallback(
     async (showLoader = true) => {
       try {
         if (showLoader) setLoading(true);
         const response = await getUsers(page, limit, debouncedSearchTerm);
         const rawList = extractUsersList(response);
-        const formattedUsers = rawList.map((u) => u?._raw || u);
+        const formattedUsers = rawList.map((user) => user?._raw || user);
 
         setUsers(formattedUsers);
-
-        // Met à jour l'utilisateur ouvert dans la modale
-        setProfileUser((prev) => {
-          if (!prev) return null;
-          const targetId = prev.user_id || prev.id;
-          return formattedUsers.find((u) => (u.user_id || u.id) === targetId) || prev;
+        setProfileUser((previous) => {
+          if (!previous) return null;
+          const targetId = previous.user_id || previous.id;
+          return (
+            formattedUsers.find(
+              (user) => (user.user_id || user.id) === targetId
+            ) || previous
+          );
         });
 
-        const totalCount = response?.total || response?.data?.total || formattedUsers.length;
+        const totalCount =
+          response?.total ?? response?.data?.total ?? formattedUsers.length;
         const newPagination = {
           page: response?.page || response?.data?.page || page,
           limit: response?.limit || response?.data?.limit || limit,
@@ -99,18 +124,17 @@ const AdminDashboard = () => {
             1,
         };
 
-        // Évite un re-render inutile si rien n'a changé
-        setPagination((prev) =>
-          prev.page === newPagination.page &&
-          prev.limit === newPagination.limit &&
-          prev.total === newPagination.total &&
-          prev.totalPages === newPagination.totalPages
-            ? prev
+        setPagination((previous) =>
+          previous.page === newPagination.page &&
+          previous.limit === newPagination.limit &&
+          previous.total === newPagination.total &&
+          previous.totalPages === newPagination.totalPages
+            ? previous
             : newPagination
         );
       } catch (error) {
-        console.error('Erreur chargement utilisateurs:', error);
-        toast.error('Erreur lors du chargement des utilisateurs');
+        console.error("Erreur chargement utilisateurs:", error);
+        toast.error("Erreur lors du chargement des utilisateurs");
       } finally {
         if (showLoader) setLoading(false);
       }
@@ -122,37 +146,44 @@ const AdminDashboard = () => {
     fetchUsersData();
   }, [fetchUsersData]);
 
-  // Fermeture de la modale avec la touche 'Echap'
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') setProfileUser(null);
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setProfileUser(null);
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Calcul mémoïsé des rôles disponibles pour la modale
   const availableRoles = useMemo(() => {
     if (!Array.isArray(roles) || !profileUser) return [];
     const assignedIds = (profileUser?.appUserRoles || [])
-      .filter((ur) => ur?.role?.role_id !== undefined && ur?.role?.role_id !== null)
-      .map((ur) => ur.role.role_id.toString());
+      .filter(
+        (userRole) =>
+          userRole?.role?.role_id !== undefined &&
+          userRole?.role?.role_id !== null
+      )
+      .map((userRole) => userRole.role.role_id.toString());
 
     return roles.filter(
-      (r) => r?.role_id !== undefined && !assignedIds.includes(r.role_id.toString())
+      (role) =>
+        role?.role_id !== undefined &&
+        !assignedIds.includes(role.role_id.toString())
     );
   }, [roles, profileUser]);
 
-  // Actions de rôles
   const handleRemoveRole = async (userId, roleId) => {
     if (roleActionLoading) return;
     try {
       setRoleActionLoading(true);
       await roleService.removeUserRoles(userId, [roleId]);
-      toast.success('Rôle retiré avec succès');
+      toast.success("Rôle retiré avec succès");
       await fetchUsersData(false);
     } catch (error) {
-      toast.error(`Erreur: ${error?.response?.data?.message || 'Impossible de retirer le rôle'}`);
+      toast.error(
+        `Erreur: ${
+          error?.response?.data?.message || "Impossible de retirer le rôle"
+        }`
+      );
     } finally {
       setRoleActionLoading(false);
     }
@@ -165,340 +196,497 @@ const AdminDashboard = () => {
     try {
       setRoleActionLoading(true);
       await roleService.assignUserRoles(userId, [parseInt(roleToAdd, 10)]);
-      toast.success('Rôle ajouté avec succès');
-      setRoleToAdd('');
+      toast.success("Rôle ajouté avec succès");
+      setRoleToAdd("");
       await fetchUsersData(false);
     } catch (error) {
-      toast.error(`Erreur: ${error?.response?.data?.message || "Impossible d'ajouter le rôle"}`);
+      toast.error(
+        `Erreur: ${
+          error?.response?.data?.message || "Impossible d'ajouter le rôle"
+        }`
+      );
     } finally {
       setRoleActionLoading(false);
     }
   };
 
+  const toggleSidebar = () => setIsSidebarOpen((previous) => !previous);
   const profileUserId = profileUser?.user_id || profileUser?.id;
-  const profilePhotoUrl = profileUser?.id_citizen ? photos[profileUser.id_citizen] : null;
+  const profilePhotoUrl = profileUser?.id_citizen
+    ? photos[profileUser.id_citizen]
+    : null;
 
-  const paginationBtnClass = (disabled) =>
-    `text-sm font-medium px-4 py-2 border rounded-md transition-colors ${
-      disabled
-        ? 'bg-slate-800 text-slate-500 border-slate-700 cursor-not-allowed'
-        : 'bg-slate-700 text-slate-100 border-slate-600 hover:bg-slate-600'
-    }`;
+  const menuItems = [
+    {
+      key: "users",
+      activeKey: activeTab,
+      title: "Utilisateurs",
+      icon: <Users className="h-5 w-5" />,
+      onClick: () => setActiveTab("users"),
+    },
+    {
+      key: "roles",
+      activeKey: activeTab,
+      title: "Rôles",
+      icon: <Shield className="h-5 w-5" />,
+      onClick: () => setActiveTab("roles"),
+    },
+    {
+      key: "permissions",
+      activeKey: activeTab,
+      title: "Permissions",
+      icon: <KeyRound className="h-5 w-5" />,
+      onClick: () => setActiveTab("permissions"),
+    },
+  ];
+
+  const userColumns = [
+    {
+      key: "user",
+      label: "Utilisateur",
+      render: (user) => {
+        const photoUrl = user?.id_citizen ? photos[user.id_citizen] : null;
+        return (
+          <div className="flex min-w-48 items-center gap-3">
+            {photoUrl ? (
+              <img
+                src={photoUrl}
+                alt=""
+                className="h-10 w-10 rounded-full object-cover ring-1 ring-slate-200"
+              />
+            ) : (
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+                <UserRound className="h-5 w-5" aria-hidden="true" />
+              </span>
+            )}
+            <span className="font-medium text-slate-900">
+              {user?.user_pseudo || user?.username || "Non défini"}
+            </span>
+          </div>
+        );
+      },
+    },
+    {
+      key: "email",
+      label: "Email",
+      render: (user) => user?.user_email || user?.email || "—",
+    },
+    {
+      key: "phone",
+      label: "Téléphone",
+      render: (user) =>
+        user?.user_phone || user?.phone || "Non défini",
+    },
+    {
+      key: "roles",
+      label: "Rôles",
+      render: (user) => {
+        const userRoles = user?.appUserRoles || [];
+        if (userRoles.length === 0) {
+          return <span className="text-xs text-slate-400">Aucun rôle</span>;
+        }
+
+        return (
+          <div className="flex max-w-sm flex-wrap gap-1.5">
+            {userRoles.map((userRole, index) => {
+              const roleId = userRole?.role?.role_id;
+              if (!roleId) return null;
+              const roleName = userRole?.role?.role_name || "Inconnu";
+
+              return (
+                <span
+                  key={`${roleId}-${index}`}
+                  className="inline-flex items-center gap-1"
+                >
+                  <StatusBadge variant="success">{roleName}</StatusBadge>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleRemoveRole(user.user_id || user.id, roleId)
+                    }
+                    disabled={roleActionLoading}
+                    className="rounded-full px-1 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+                    aria-label={`Retirer le rôle ${roleName}`}
+                  >
+                    ×
+                  </button>
+                </span>
+              );
+            })}
+          </div>
+        );
+      },
+    },
+    {
+      key: "actions",
+      label: "Actions",
+      align: "right",
+      render: (user) => (
+        <button
+          type="button"
+          onClick={() => {
+            setProfileUser(user);
+            setRoleToAdd("");
+          }}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+          aria-label={`Voir le profil de ${
+            user?.user_pseudo || user?.username || "l'utilisateur"
+          }`}
+        >
+          <Eye className="h-4 w-4" aria-hidden="true" />
+        </button>
+      ),
+    },
+  ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white shadow">
-        <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 flex justify-between items-center">
-          <h1 className="text-3xl font-bold text-gray-900 flex items-center">
-            <button onClick={() => navigate(-1)} className="mr-4 text-gray-600 hover:text-gray-800">
-              <ArrowLeft className="h-6 w-6" />
-            </button>
-            Administration
-          </h1>
-          <button
-            onClick={() => navigate('/admin/settings')}
-            className="inline-flex items-center text-sm font-medium px-4 py-2 border rounded-md text-gray-700 bg-white hover:bg-gray-50"
-          >
-            <Settings className="h-5 w-5 mr-2" />
-            Paramètres
-          </button>
-        </div>
-      </header>
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <Sidebar
+        isSidebarOpen={isSidebarOpen}
+        toggleSidebar={toggleSidebar}
+        isMobile={isMobile}
+        menuItems={menuItems}
+        roleLabel="Administration"
+        isCollapsed={isSidebarCollapsed}
+        onToggleCollapsed={() =>
+          setIsSidebarCollapsed((previous) => !previous)
+        }
+        topOffset="top-16"
+      />
 
-      <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        <div className="px-4 py-6 sm:px-0">
-          <div className="flex justify-between items-center mb-6">
-            <div className="flex space-x-2 border-b border-gray-200 w-full">
-              {[
-                { key: 'users', label: 'Utilisateurs', icon: Users },
-                { key: 'roles', label: 'Rôles', icon: Shield },
-                { key: 'permissions', label: 'Permissions', icon: KeyIcon },
-              ].map(({ key, label, icon: Icon }) => (
-                <button
-                  key={key}
-                  onClick={() => setActiveTab(key)}
-                  className={`flex items-center gap-2 px-4 py-2 text-sm font-medium transition-colors ${
-                    activeTab === key
-                      ? 'border-b-2 border-blue-500 text-blue-600'
-                      : 'text-gray-600 hover:text-gray-800'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  {label}
-                </button>
-              ))}
-            </div>
+      {isMobile && isSidebarOpen && (
+        <button
+          type="button"
+          onClick={toggleSidebar}
+          aria-label="Fermer le menu"
+          className="fixed inset-0 z-30 bg-slate-950/30"
+        />
+      )}
 
-            <div className="ml-4 flex-shrink-0">
-              {activeTab === 'users' && (
-                <button
-                  onClick={() => navigate('/admin/users/new')}
-                  className="inline-flex items-center bg-green-600 text-white text-sm font-medium px-4 py-2 rounded-md hover:bg-green-700"
-                >
-                  <PersonAddAltIcon className="h-4 w-4 mr-2" />
-                  Nouvel utilisateur
-                </button>
-              )}
-              {activeTab === 'roles' && (
-                <button
-                  onClick={() => navigate('/admin/roles/new')}
-                  className="inline-flex items-center bg-green-600 text-white text-sm font-medium px-4 py-2 rounded-md hover:bg-green-700"
-                >
-                  <ShieldIcon className="h-4 w-4 mr-2" />
-                  Nouveau rôle
-                </button>
-              )}
-            </div>
+      <div
+        className={`min-h-screen transition-[margin] duration-300 ${
+          isMobile
+            ? "ml-0"
+            : isSidebarCollapsed
+              ? "lg:ml-20"
+              : "lg:ml-64"
+        }`}
+      >
+        <HeaderDashboard
+          title="Administration"
+          roleLabel="Admin"
+          isMobile={isMobile}
+          isSidebarOpen={isSidebarOpen}
+          toggleSidebar={toggleSidebar}
+        />
+
+        <main className="mx-auto max-w-7xl px-4 pb-12 pt-24 sm:px-6 lg:px-8">
+          <div className="mb-7">
+            <p className="text-sm font-medium text-emerald-700">
+              Espace de pilotage
+            </p>
+            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+              Vue d’ensemble
+            </h2>
+            <p className="mt-2 text-sm text-slate-500">
+              Gérez les utilisateurs et les rôles enregistrés dans MATAC.
+            </p>
           </div>
 
-          {/* Onglet Utilisateurs */}
-          {activeTab === 'users' && (
-            <div className="bg-slate-900 shadow rounded-lg p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold text-slate-100">Gestion des Utilisateurs</h2>
-                {pagination.total > 0 && (
-                  <span className="text-sm text-slate-400">{pagination.total} utilisateur(s) au total</span>
-                )}
+          <section
+            aria-label="Indicateurs d'administration"
+            className="mb-8 grid gap-4 sm:grid-cols-2"
+          >
+            <StatCard
+              label="Utilisateurs"
+              value={pagination.total}
+              description="Total communiqué par le service utilisateurs"
+              icon={Users}
+              accent="blue"
+            />
+            <StatCard
+              label="Rôles"
+              value={rolesLoading ? "…" : roles.length}
+              description="Rôles MATAC chargés"
+              icon={Shield}
+              accent="violet"
+            />
+          </section>
+
+          {activeTab === "users" && (
+            <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+              <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold text-slate-900">
+                    Gestion des utilisateurs
+                  </h3>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Consultez les comptes et leurs rôles attribués.
+                  </p>
+                </div>
+                <span className="text-sm text-slate-500">
+                  {pagination.total} utilisateur(s) au total
+                </span>
               </div>
 
               <form
-                onSubmit={(e) => {
-                  e.preventDefault();
+                onSubmit={(event) => {
+                  event.preventDefault();
                   setDebouncedSearchTerm(searchTerm);
                   setPage(1);
                 }}
-                className="mb-6 flex max-w-md"
+                className="mb-4 flex max-w-lg"
               >
-                <input
-                  type="text"
-                  placeholder="Rechercher un utilisateur..."
-                  className="flex-1 px-4 py-2 bg-slate-800 text-slate-100 border border-slate-600 rounded-l-md text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-                <button type="submit" className="bg-green-600 text-white text-sm font-medium px-4 py-2 rounded-r-md hover:bg-green-700">
+                <label htmlFor="admin-user-search" className="sr-only">
+                  Rechercher un utilisateur
+                </label>
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <input
+                    id="admin-user-search"
+                    type="search"
+                    placeholder="Rechercher un utilisateur..."
+                    className="w-full rounded-l-lg border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                    value={searchTerm}
+                    onChange={(event) => setSearchTerm(event.target.value)}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="rounded-r-lg bg-emerald-700 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-emerald-800"
+                >
                   Rechercher
                 </button>
               </form>
 
-              <div className="border border-slate-700 rounded-lg overflow-hidden">
-                <div className="overflow-x-auto">
-                  {loading ? (
-                    <div className="p-10 text-center text-sm text-slate-300">Chargement...</div>
-                  ) : (
-                    <table className="min-w-full divide-y divide-slate-700">
-                      <thead className="bg-slate-800">
-                        <tr>
-                          {['Photo', 'Nom', 'Email', 'Téléphone', 'Rôles', 'Actions'].map((h, i) => (
-                            <th key={h} className={`px-6 py-3 text-xs font-semibold text-slate-300 uppercase ${i === 5 ? 'text-right' : 'text-left'}`}>
-                              {h}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-700 bg-slate-900">
-                        {users.length === 0 ? (
-                          <tr>
-                            <td colSpan="6" className="px-6 py-12 text-center text-sm text-slate-400">
-                              Aucun utilisateur trouvé
-                            </td>
-                          </tr>
-                        ) : (
-                          users.map((u, index) => {
-                            const realUserId = u?.user_id || u?.id;
-                            const rowKey = realUserId || u?.id_citizen || `idx-${index}`;
-                            const pUrl = u?.id_citizen ? photos[u.id_citizen] : null;
+              <DataTable
+                columns={userColumns}
+                rows={users}
+                rowKey={(user, index) =>
+                  user?.user_id || user?.id || user?.id_citizen || index
+                }
+                loading={loading}
+                emptyMessage="Aucun utilisateur trouvé."
+              />
 
-                            return (
-                              <tr key={rowKey} className="hover:bg-slate-800 transition-colors">
-                                <td className="px-6 py-4">
-                                  {pUrl ? (
-                                    <img src={pUrl} alt="" className="h-10 w-10 rounded-full object-cover ring-1 ring-slate-600" />
-                                  ) : (
-                                    <div className="h-10 w-10 rounded-full bg-slate-700 flex items-center justify-center">
-                                      <User className="h-5 w-5 text-slate-300" />
-                                    </div>
-                                  )}
-                                </td>
-                                <td className="px-6 py-4 text-sm font-medium text-slate-100">{u?.user_pseudo || u?.username || 'Non défini'}</td>
-                                <td className="px-6 py-4 text-sm text-slate-300">{u?.user_email || u?.email || 'N/A'}</td>
-                                <td className="px-6 py-4 text-sm text-slate-300">{u?.user_phone || u?.phone || 'Non défini'}</td>
-                                <td className="px-6 py-4">
-                                  <div className="flex flex-wrap gap-1.5 max-w-xs">
-                                    {u?.appUserRoles?.map((ur, rIdx) => {
-                                      const rId = ur?.role?.role_id;
-                                      const rName = ur?.role?.role_name || 'Inconnu';
-                                      if (!rId) return null;
-                                      return (
-                                        <span key={`${rId}-${rIdx}`} className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                          {rName}
-                                          <button
-                                            type="button"
-                                            onClick={() => handleRemoveRole(realUserId, rId)}
-                                            disabled={roleActionLoading}
-                                            className="h-4 w-4 rounded-full text-green-700 hover:text-red-600 disabled:opacity-50"
-                                          >
-                                            ✕
-                                          </button>
-                                        </span>
-                                      );
-                                    })}
-                                  </div>
-                                </td>
-                                <td className="px-6 py-4 text-right">
-                                  <button
-                                    onClick={() => { setProfileUser(u); setRoleToAdd(''); }}
-                                    className="inline-flex items-center justify-center bg-slate-100 hover:bg-white h-8 w-8 rounded-md text-slate-900"
-                                  >
-                                    <Eye className="h-4 w-4" />
-                                  </button>
-                                </td>
-                              </tr>
-                            );
-                          })
-                        )}
-                      </tbody>
-                    </table>
-                  )}
-                </div>
-
-                {/* Pagination */}
-                {!loading && pagination.totalPages > 1 && (
-                  <div className="flex justify-between items-center px-6 py-3 border-t border-slate-700 bg-slate-800">
+              {!loading && pagination.totalPages > 1 && (
+                <div className="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-sm text-slate-500">
+                    Page {pagination.page} sur {pagination.totalPages} ·{" "}
+                    {pagination.total} utilisateurs
+                  </p>
+                  <div className="flex gap-2">
                     <button
                       type="button"
                       disabled={pagination.page <= 1}
-                      onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                      className={paginationBtnClass(pagination.page <= 1)}
+                      onClick={() =>
+                        setPage((previous) => Math.max(1, previous - 1))
+                      }
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                     >
+                      <ChevronLeft className="h-4 w-4" />
                       Précédent
                     </button>
-                    <span className="text-sm text-slate-300">
-                      Page {pagination.page} sur {pagination.totalPages} ({pagination.total} utilisateurs)
-                    </span>
                     <button
                       type="button"
                       disabled={pagination.page >= pagination.totalPages}
-                      onClick={() => setPage((prev) => Math.min(pagination.totalPages, prev + 1))}
-                      className={paginationBtnClass(pagination.page >= pagination.totalPages)}
+                      onClick={() =>
+                        setPage((previous) =>
+                          Math.min(pagination.totalPages, previous + 1)
+                        )
+                      }
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       Suivant
+                      <ChevronRight className="h-4 w-4" />
                     </button>
                   </div>
-                )}
-              </div>
-            </div>
+                </div>
+              )}
+            </section>
           )}
 
-          {activeTab === 'roles' && (
-            <div className="bg-white shadow rounded-lg p-6">
+          {activeTab === "roles" && (
+            <section className="rounded-2xl border border-slate-200 bg-white p-2 shadow-sm sm:p-4">
               <RolesList />
-            </div>
+            </section>
           )}
 
-          {activeTab === 'permissions' && (
-            <div className="bg-white shadow rounded-lg p-6">
-              <h2 className="text-xl font-semibold mb-4">Gestion des Permissions</h2>
-              <p className="text-gray-600">Prochainement disponible.</p>
-            </div>
+          {activeTab === "permissions" && (
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="flex items-start gap-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700 ring-1 ring-amber-100">
+                  <KeyRound className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <h3 className="text-lg font-semibold text-slate-900">
+                    Gestion des permissions
+                  </h3>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Cette fonctionnalité n’est pas encore disponible dans
+                    l’application.
+                  </p>
+                </div>
+              </div>
+            </section>
           )}
-        </div>
-      </main>
 
-      {/* Modale Profil Utilisateur Inlinée */}
+          <section className="mt-8">
+            <h3 className="text-base font-semibold text-slate-900">
+              Accès rapides
+            </h3>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => setActiveTab("users")}
+                className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50/40"
+              >
+                <span>
+                  <span className="block text-sm font-semibold text-slate-800">
+                    Utilisateurs
+                  </span>
+                  <span className="mt-1 block text-xs text-slate-500">
+                    Rechercher et consulter les comptes
+                  </span>
+                </span>
+                <Users className="h-5 w-5 text-emerald-700" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("roles")}
+                className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50/40"
+              >
+                <span>
+                  <span className="block text-sm font-semibold text-slate-800">
+                    Rôles
+                  </span>
+                  <span className="mt-1 block text-xs text-slate-500">
+                    Consulter ou gérer les rôles MATAC
+                  </span>
+                </span>
+                <Shield className="h-5 w-5 text-emerald-700" />
+              </button>
+            </div>
+          </section>
+        </main>
+      </div>
+
       {profileUser && (
         <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm"
           onClick={() => setProfileUser(null)}
         >
           <div
-            className="bg-slate-900 border border-slate-700 rounded-lg shadow-xl max-w-md w-full p-6 text-slate-100 relative"
-            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
           >
-            {/* En-tête */}
-            <div className="flex justify-between items-start mb-4">
-              <h2 className="text-lg font-bold text-slate-100">Détails de l'utilisateur</h2>
+            <div className="mb-5 flex items-start justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium text-emerald-700">
+                  Administration
+                </p>
+                <h2 className="mt-1 text-xl font-semibold text-slate-900">
+                  Détails de l’utilisateur
+                </h2>
+              </div>
               <button
                 type="button"
                 onClick={() => setProfileUser(null)}
-                className="text-slate-400 hover:text-white text-xl font-bold p-1 leading-none"
+                className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                aria-label="Fermer"
               >
-                ✕
+                ×
               </button>
             </div>
 
-            {/* Profil & Photo */}
-            <div className="flex items-center gap-4 mb-4">
+            <div className="mb-5 flex items-center gap-4">
               {profilePhotoUrl ? (
                 <img
                   src={profilePhotoUrl}
-                  alt={profileUser?.user_pseudo || 'Photo profil'}
-                  className="h-16 w-16 rounded-full object-cover ring-2 ring-slate-700"
+                  alt=""
+                  className="h-16 w-16 rounded-full object-cover ring-2 ring-slate-100"
                 />
               ) : (
-                <div className="h-16 w-16 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center">
-                  <User className="h-8 w-8 text-slate-400" />
-                </div>
+                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+                  <UserRound className="h-8 w-8" />
+                </span>
               )}
-              <div className="overflow-hidden">
-                <p className="font-semibold text-lg text-slate-100 truncate">
-                  {profileUser?.user_pseudo || profileUser?.username || 'Non défini'}
+              <div className="min-w-0">
+                <p className="truncate text-lg font-semibold text-slate-900">
+                  {profileUser?.user_pseudo ||
+                    profileUser?.username ||
+                    "Non défini"}
                 </p>
-                <p className="text-sm text-slate-400 truncate">{profileUser?.user_email || profileUser?.email || 'N/A'}</p>
+                <p className="truncate text-sm text-slate-500">
+                  {profileUser?.user_email || profileUser?.email || "—"}
+                </p>
               </div>
             </div>
 
-            {/* Informations détaillées */}
-            <dl className="grid grid-cols-3 gap-y-3 text-sm border-t border-b border-slate-800 py-4 mb-4">
-              <dt className="text-slate-400 font-medium">Téléphone</dt>
-              <dd className="col-span-2 text-slate-200">{profileUser?.user_phone || profileUser?.phone || 'Non défini'}</dd>
-
-              <dt className="text-slate-400 font-medium">ID Utilisateur</dt>
-              <dd className="col-span-2 break-all text-slate-200 font-mono text-xs">{profileUserId || 'N/A'}</dd>
-
-              <dt className="text-slate-400 font-medium">Rôles actuels</dt>
-              <dd className="col-span-2">
-                {Array.isArray(profileUser?.appUserRoles) && profileUser.appUserRoles.length > 0 ? (
+            <dl className="mb-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 border-y border-slate-100 py-4 text-sm">
+              <dt className="font-medium text-slate-500">Téléphone</dt>
+              <dd className="text-slate-800">
+                {profileUser?.user_phone ||
+                  profileUser?.phone ||
+                  "Non défini"}
+              </dd>
+              <dt className="font-medium text-slate-500">ID utilisateur</dt>
+              <dd className="break-all font-mono text-xs text-slate-800">
+                {profileUserId || "—"}
+              </dd>
+              <dt className="font-medium text-slate-500">Rôles actuels</dt>
+              <dd>
+                {Array.isArray(profileUser?.appUserRoles) &&
+                profileUser.appUserRoles.length > 0 ? (
                   <div className="flex flex-wrap gap-1.5">
-                    {profileUser.appUserRoles.map((ur, idx) => {
-                      const roleId = ur?.role?.role_id;
-                      const roleName = ur?.role?.role_name || 'Inconnu';
+                    {profileUser.appUserRoles.map((userRole, index) => {
+                      const roleId = userRole?.role?.role_id;
                       if (!roleId) return null;
+                      const roleName =
+                        userRole?.role?.role_name || "Inconnu";
 
                       return (
                         <span
-                          key={`modal-role-${roleId}-${idx}`}
-                          className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full text-xs font-medium bg-emerald-950 text-emerald-300 border border-emerald-800"
+                          key={`modal-role-${roleId}-${index}`}
+                          className="inline-flex items-center gap-1"
                         >
-                          <span>{roleName}</span>
+                          <StatusBadge variant="success">
+                            {roleName}
+                          </StatusBadge>
                           <button
                             type="button"
-                            onClick={() => handleRemoveRole(profileUserId, roleId)}
+                            onClick={() =>
+                              handleRemoveRole(profileUserId, roleId)
+                            }
                             disabled={roleActionLoading}
-                            className="flex items-center justify-center h-4 w-4 rounded-full text-emerald-400 hover:bg-emerald-900 hover:text-red-400 disabled:opacity-50"
+                            className="rounded-full px-1 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+                            aria-label={`Retirer le rôle ${roleName}`}
                           >
-                            ✕
+                            ×
                           </button>
                         </span>
                       );
                     })}
                   </div>
                 ) : (
-                  <span className="text-xs text-slate-500 italic">Aucun rôle attribué</span>
+                  <span className="text-slate-400">Aucun rôle attribué</span>
                 )}
               </dd>
             </dl>
 
-            {/* Ajout de rôle */}
-            <div className="bg-slate-800/60 p-3 rounded-lg border border-slate-700/60">
-              <label className="block text-xs font-medium text-slate-300 mb-2">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <label
+                htmlFor="admin-add-role"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
                 Ajouter un rôle à cet utilisateur
               </label>
-              <div className="flex gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row">
                 <select
+                  id="admin-add-role"
                   value={roleToAdd}
-                  onChange={(e) => setRoleToAdd(e.target.value)}
-                  className="flex-1 text-sm px-2.5 py-1.5 border border-slate-600 rounded-md bg-slate-900 text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  onChange={(event) => setRoleToAdd(event.target.value)}
+                  className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                 >
                   <option value="">Sélectionner un rôle...</option>
                   {rolesLoading ? (
@@ -507,18 +695,20 @@ const AdminDashboard = () => {
                     <option disabled>Tous les rôles sont attribués</option>
                   ) : (
                     availableRoles.map((role) => (
-                      <option key={`modal-opt-${role.role_id}`} value={role.role_id}>
+                      <option
+                        key={`modal-opt-${role.role_id}`}
+                        value={role.role_id}
+                      >
                         {role.role_name}
                       </option>
                     ))
                   )}
                 </select>
-
                 <button
                   type="button"
                   onClick={handleAddRoleModal}
                   disabled={roleActionLoading || !roleToAdd}
-                  className="text-xs font-medium text-white bg-emerald-600 hover:bg-emerald-700 px-4 py-1.5 rounded-md disabled:opacity-50 transition-colors"
+                  className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Ajouter
                 </button>

@@ -21,7 +21,7 @@ const AuthenticatedRoute = ({ children }) => {
   // L'utilisateur est déjà complet :
   // inutile de lui afficher RegisterComplete.
   if (isProfileComplete) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/access-selection" replace />;
   }
 
   return children;
